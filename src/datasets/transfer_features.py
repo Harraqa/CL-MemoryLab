@@ -1,5 +1,3 @@
-"""Reproducible, class-balanced subset and optional frozen-feature cache."""
-
 import time
 from pathlib import Path
 
