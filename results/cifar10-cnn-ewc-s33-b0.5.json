@@ -1,0 +1,141 @@
+{
+  "id": "cifar10-cnn-ewc-s33-b0.5",
+  "config": {
+    "dataset": "cifar10",
+    "model": "cnn",
+    "class_order": [
+      3,
+      5,
+      1,
+      9,
+      0,
+      8,
+      7,
+      4,
+      2,
+      6
+    ],
+    "classes_per_task": 2,
+    "epochs": 3,
+    "batch_size": 128,
+    "lr": 0.003,
+    "ewc_lambda": 100,
+    "alpha": 0.5,
+    "fisher_samples": 64,
+    "fisher_decay": 1.0
+  },
+  "method": "ewc",
+  "seed": 33,
+  "budget_mb": 0.5,
+  "names": [
+    "cat",
+    "dog",
+    "automobile",
+    "truck",
+    "airplane",
+    "ship",
+    "horse",
+    "deer",
+    "bird",
+    "frog"
+  ],
+  "accuracy_matrix": [
+    [
+      0.615
+    ],
+    [
+      0.0,
+      0.683
+    ],
+    [
+      0.0,
+      0.0,
+      0.753
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.749
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.711
+    ]
+  ],
+  "stages": [
+    {
+      "task": 1,
+      "learned_classes": 2,
+      "train_images": 10000,
+      "seconds": 0.4180941689999713,
+      "auxiliary_bytes": 147312,
+      "replay_records": 0,
+      "average_accuracy": 0.615,
+      "plasticity": 0.615,
+      "stability": null,
+      "forgetting": null,
+      "backward_transfer": null
+    },
+    {
+      "task": 2,
+      "learned_classes": 4,
+      "train_images": 10000,
+      "seconds": 0.47732925399998294,
+      "auxiliary_bytes": 147312,
+      "replay_records": 0,
+      "average_accuracy": 0.3415,
+      "plasticity": 0.683,
+      "stability": 0.0,
+      "forgetting": 0.615,
+      "backward_transfer": -0.615
+    },
+    {
+      "task": 3,
+      "learned_classes": 6,
+      "train_images": 10000,
+      "seconds": 0.4878637200000071,
+      "auxiliary_bytes": 147312,
+      "replay_records": 0,
+      "average_accuracy": 0.251,
+      "plasticity": 0.753,
+      "stability": 0.0,
+      "forgetting": 0.649,
+      "backward_transfer": -0.649
+    },
+    {
+      "task": 4,
+      "learned_classes": 8,
+      "train_images": 10000,
+      "seconds": 0.4872689740000169,
+      "auxiliary_bytes": 147312,
+      "replay_records": 0,
+      "average_accuracy": 0.18725,
+      "plasticity": 0.749,
+      "stability": 0.0,
+      "forgetting": 0.6836666666666668,
+      "backward_transfer": -0.6836666666666668
+    },
+    {
+      "task": 5,
+      "learned_classes": 10,
+      "train_images": 10000,
+      "seconds": 0.4758957380000197,
+      "auxiliary_bytes": 147312,
+      "replay_records": 0,
+      "average_accuracy": 0.1422,
+      "plasticity": 0.711,
+      "stability": 0.0,
+      "forgetting": 0.7000000000000001,
+      "backward_transfer": -0.7000000000000001
+    }
+  ],
+  "device": "cpu",
+  "python": "3.12.14",
+  "torch": "2.8.0+cpu",
+  "threads": 1,
+  "model_bytes": 73656
+}
