@@ -2,10 +2,9 @@
 
 **Memory-Efficient Continual Learning: Mitigating Catastrophic Forgetting in Deep Neural Networks**
 
-The project studies how classifiers retain older classes when only a small amount of learned information can persist. The dashboard opens on the **DINOv2 transfer study**. Select **cnn** in the sidebar for the original benchmark.
+The project studies how classifiers retain older classes when only a small amount of learned information can persist. The dashboard defaults to **DINOv2**. Select **cnn** in the sidebar for the original benchmark.
 
-- [New research brief](transfer/Research-Brief.pdf) · [Experiment design and reproduction](transfer/README.md) · [Arabic guide to the upgrade](TRANSFER-AR.md)
-- [Original CNN research report](research/report.pdf) · [Original walkthrough](research/walkthrough.mp4) · [Installation in Arabic](START-AR.md)
+[Research brief](transfer/Research-Brief.pdf) · [Experiment design and reproduction](transfer/README.md) · [DINOv2 results](transfer/results/summary.csv)
 
 ## Transfer study
 
@@ -18,13 +17,13 @@ A frozen DINOv2 ViT-S/14 encodes the images. Four classifiers learn without repl
 | Regularized LDA | 83.44% | **65.05%** |
 | LDA with 8-bit storage | 83.44% | 65.01% |
 
-The compact LDA saves about three quarters of the classifier storage compared with FP32 LDA. The 0.5 MB cap covers persistent classifier statistics. Frozen encoder parameters take another 88.23 MB. The CNN experiment differs in pretraining, model size, training sample count and input resolution. See the [transfer study](transfer/README.md) for interpretation and limitations.
+On CIFAR-100, the compact LDA takes 113,872 bytes of classifier storage compared with 449,280 bytes for FP32 LDA, a 74.7% reduction. Mean final accuracy moves from 65.05% to 65.01%. The 0.5 MB cap covers persistent classifier statistics. Frozen encoder parameters take another 88.23 MB. The CNN experiment differs in pretraining, model size, training sample count and input resolution. See the [transfer study](transfer/README.md) for interpretation and limitations.
 
-Use **Transfer study** to compare the four classifiers. **Classify an image** accepts test images and external photos. Enable **Compare this image across models** for predictions from the four heads and the prior CNN. If the small update omitted the encoder, first use retrieves it from [Meta AI](transfer/weights/README.md). The full package includes it.
+Use **Transfer study** to compare the four classifiers. **Classify an image** accepts test images and external photos. Enable **Compare this image across models** for predictions from the four heads and the prior CNN. The first DINOv2 prediction downloads the encoder from [Meta AI](transfer/weights/README.md). Selecting an official test image downloads the selected CIFAR dataset if needed.
 
 ## Original CNN experiments
 
-The primary study contains 72 experiments and six resolution controls. The [resolution study](resolution_study/README.md) and [epoch study](epoch_study/) contain follow-ups. The earlier report and video describe the primary experiment. The remainder of this section describes that original setup.
+This repository includes saved results and classifiers for 72 original CNN runs.
 
 Final test accuracy is averaged over three training seeds. The table shows the 0.5 MB setting. Each dataset uses its entire official training and test splits.
 
@@ -35,14 +34,13 @@ Final test accuracy is averaged over three training seeds. The table shows the 0
 | Experience replay, 32 x 32 images | 22.96% | 5.79% |
 | Task-boundary DER variant | 14.87% | 4.30% |
 | Proposed mixed-resolution replay | 26.46% | 9.76% |
-| Input-resolution replay control | **43.25%** | **13.38%** |
 | Joint training with full historical access | 49.24% | 19.01% |
 
-At 10 MB, raw replay reaches 43.37% and 13.20% respectively. The compact CNN sees antialiased 8 x 8 images. The additional 0.5 MB control stores exactly those inputs. The report discusses how this architectural choice changes the comparison. The per-budget means and sample standard deviations are in [the main summary](results/summary.csv) and [the control summary](ablation/results/summary.csv).
+At 10 MB, raw replay reaches 43.37% and 13.20% respectively. The compact CNN sees antialiased 8 × 8 images. See the [CNN results](results/summary.csv) for the means and sample standard deviations at each budget.
 
 ## Run locally
 
-Tested with Python 3.12 on Linux, PyTorch 2.8.0 CPU and Torchvision 0.23.0. Use the repository root as the working directory. Allow space for both compressed archives and their approximately 370 MB of extracted files, in addition to Python and the libraries. The PDF, video and result tables can be opened offline without installing Python. Installing dependencies requires a package source. Training works offline with the bundled data.
+Tested with Python 3.12 on Linux, PyTorch 2.8.0 CPU and Torchvision 0.23.0. Use the repository root as the working directory. The PDF and result tables can be opened immediately. The first dependency installation and any missing dataset or weights download require internet access.
 
 ```bash
 python -m venv .venv
@@ -63,7 +61,6 @@ Re-evaluate a bundled checkpoint on all 10,000 official test images and compare 
 
 ```bash
 python evaluate.py checkpoints/cifar10-cnn-proposed-s11-b0.5.pt --verify
-python -m pytest -q
 ```
 
 Train one matched run in a separate output directory, then audit it.
@@ -73,19 +70,17 @@ python train.py --config configs/cifar10.yaml --methods proposed --seeds 11 --bu
 python evaluate.py repeat/checkpoints/cifar10-cnn-proposed-s11-b0.5.pt --results repeat/results --verify
 ```
 
-Recreate the entire grid and the diagnostic control. Commands are single lines so they also work in PowerShell.
+Recreate the original CNN experiment grid. Commands are single lines so they also work in PowerShell.
 
 ```bash
 python train.py --config configs/cifar10.yaml configs/cifar100.yaml --methods finetuning ewc replay der proposed joint --seeds 11 22 33 --budgets 0.5 2 10 --output repeat
-python train.py --config configs/cifar10.yaml configs/cifar100.yaml --methods input_replay --seeds 11 22 33 --budgets 0.5 --output repeat/ablation
 python summarize.py --results repeat/results
-python summarize.py --results repeat/ablation/results
 tensorboard --logdir repeat/experiments
 ```
 
 Each run ID includes dataset, backbone, method, seed and byte cap. Use a distinct output directory when changing class order, epochs or hyperparameters. Writing to the same output directory with the same run ID replaces its checkpoint and result files. Tiny floating-point differences may occur on a different device or software stack. Wall-clock times vary even when predictions reproduce exactly.
 
-For a native-resolution experiment, try `python train.py --model resnet18 --methods replay --budgets 2 --output repeat/resnet`. This model is implemented and shape-tested. The primary benchmark checkpoints use SmallCNN. Full FP32 online EWC requires two extra parameter-sized arrays and reports an error for infeasible budgets. For a standalone EWC run choose a budget at least as large as the stated requirement. A local notebook can explore the saved data in [notebooks/explore.ipynb](notebooks/explore.ipynb). Run it from this repository or its notebooks folder.
+For a native-resolution experiment, try `python train.py --model resnet18 --methods replay --budgets 2 --output repeat/resnet`. This model is implemented and shape-tested. The primary benchmark checkpoints use SmallCNN. Full FP32 online EWC requires two extra parameter-sized arrays and reports an error for infeasible budgets. For a standalone EWC run choose a budget at least as large as the stated requirement.
 
 ## Original experiment design
 
@@ -101,14 +96,13 @@ For a native-resolution experiment, try `python train.py --model resnet18 --meth
 | Path | Contents |
 |---|---|
 | `configs/`, `src/`, `train.py` | Task orders, datasets, models, memory, algorithms and training engine |
-| `data/` | Official archives in the ZIP, provenance and integrity checks |
+| `data/` | Local CIFAR downloads, verified on first use |
 | `results/*.json` | Configuration, class labels, complete accuracy triangle and stage metrics |
 | `results/*.npz` | One confusion count array per stage, keyed task1, task2, ... |
 | `results/runs.csv`, `results/summary.csv` | One row per physical run and one per aggregated condition |
 | `checkpoints/`, `experiments/` | Final PyTorch models and TensorBoard event streams |
-| `ablation/` | Matching artifacts for the six input-resolution control runs |
-| `app.py`, `dashboard/`, `notebooks/` | Interactive viewer and executable results analysis |
-| `research/` | 12-page PDF, figures, video, captions, transcript, oral-defense guide and builders |
-| `tests/`, `evaluate.py` | Storage, Fisher, losses, metrics, model, UI and checkpoint checks |
+| `app.py`, `dashboard/` | Interactive viewer and image classification |
+| `transfer/` | DINOv2 experiment results, checkpoints and research brief |
+| `evaluate.py`, `audit_transfer.py` | Checkpoint evaluation and numerical audit |
 
-The full ZIP includes both official CIFAR archives and the pretrained DINOv2 weights. The update packages reuse the original data directory. A source-only checkout fetches missing data on first use. The project code uses the [MIT license](LICENSE). Data attribution is in [data/README.md](data/README.md). Meta's pretrained parameters are distributed under their [Apache 2.0 license](transfer/weights/LICENSE.txt).
+The repository includes trained classifiers and saved results. The application downloads official [CIFAR datasets](https://www.cs.toronto.edu/~kriz/cifar.html) and the DINOv2 encoder on demand. The project code uses the [MIT license](LICENSE). Meta's pretrained parameters are distributed under their [Apache 2.0 license](transfer/weights/LICENSE.txt).

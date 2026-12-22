@@ -44,7 +44,7 @@ def load_checkpoint(path, modified):
 
 @st.cache_resource(max_entries=2)
 def test_images(dataset):
-    _, test = prepare("data", dataset)
+    _, test = prepare(Path(__file__).resolve().parents[1] / "data", dataset)
     return test
 
 
@@ -208,18 +208,21 @@ def compare_image(image, actual, encoder, run, records, directories):
         & (records.seed == run.seed)
         & (records.budget_mb == run.budget_mb)
     ]
+    paths = {
+        tag: directories[tag].parent / "checkpoints" / f"{tag}.pt" for tag in same.run
+    }
+    available = same[same.run.map(lambda tag: paths[tag].is_file()).astype(bool)]
+    cnn = available[(available.model == "cnn") & (available.epochs == 3)]
     prior = "balanced_replay" if run.dataset == "cifar10" else "input_replay"
-    matched = same[
-        (same.model == "dinov2_s14")
-        | ((same.model == "cnn") & (same.method == prior) & (same.epochs == 3))
-    ]
+    if prior not in set(cnn.method):
+        prior = "proposed"
+    original = cnn[cnn.method == prior]
+    matched = pd.concat([available[available.model == "dinov2_s14"], original])
     pixels = torch.from_numpy(np.array(image, dtype=np.uint8))
     features = encoder(pixels.permute(2, 0, 1).unsqueeze(0))
     table = []
     for item in matched.itertuples():
-        path = directories[item.run].parent / "checkpoints" / f"{item.run}.pt"
-        if not path.is_file():
-            continue
+        path = paths[item.run]
         model, names, size = load_checkpoint(path, path.stat().st_mtime_ns)
         if isinstance(model, TransferModel):
             guess = names[int(logits(model.state, features)[0].argmax())]
@@ -240,6 +243,8 @@ def compare_image(image, actual, encoder, run, records, directories):
         table.append(row)
     st.dataframe(pd.DataFrame(table), hide_index=True, width="stretch")
     st.caption(
-        "The CNN and DINOv2 experiments used different training data and image resolutions. "
-        "Compare the four DINOv2 rows to isolate classifier differences. One example cannot measure accuracy."
+        "The table shows predictions for the selected image. See Method comparison for test-set accuracy."
+        if original.empty
+        else "The CNN and DINOv2 experiments used different training data and image resolutions. "
+        "See Method comparison for test-set accuracy."
     )

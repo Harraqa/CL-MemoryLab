@@ -312,7 +312,8 @@ def main():
     st.set_page_config(page_title="CL-MemoryLab", layout="wide")
     st.title("CL-MemoryLab")
     st.write("Continual learning under a fixed memory budget")
-    directory = Path(os.environ.get("CL_RESULTS", "results"))
+    project_root = Path(__file__).resolve().parents[1]
+    directory = Path(os.environ.get("CL_RESULTS", str(project_root / "results")))
     runs = []
     directories = {}
     for location in (
