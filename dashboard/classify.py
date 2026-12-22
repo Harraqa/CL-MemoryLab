@@ -1,4 +1,4 @@
-"""Classify uploaded or official test images with a saved project model."""
+
 
 import io
 from http.client import HTTPException
