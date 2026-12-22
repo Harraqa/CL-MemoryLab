@@ -48,10 +48,9 @@ From the repository root in the existing Python 3.12 environment, run the follow
 python train_transfer.py --output repeat/transfer
 python evaluate.py transfer/checkpoints/cifar10-dinov2_s14-dino_lda8-s11-b0.5.pt --verify --threads 2
 python audit_transfer.py --output repeat/audit.csv
-python -m pytest -q
 ```
 
-The training command creates all 24 runs without changing the shipped results. To reproduce only one benchmark add `--datasets cifar10` or `--datasets cifar100`. The first run may take minutes on a CPU. Use an empty directory with `--cache` to regenerate the features. To evaluate the new checkpoints pass their paths in `repeat/transfer/checkpoints`. For an audit of those checkpoints use `--root repeat/transfer --weights transfer/weights`. The source for the brief is `research/transfer_brief.py` and uses ReportLab from `research/requirements.txt`.
+The training command creates all 24 runs without changing the shipped results. To reproduce only one benchmark add `--datasets cifar10` or `--datasets cifar100`. The first run may take minutes on a CPU. Use an empty directory with `--cache` to regenerate the features. To evaluate the new checkpoints pass their paths in `repeat/transfer/checkpoints`. For an audit of those checkpoints use `--root repeat/transfer --weights transfer/weights`.
 
 The audit fits independent FP64 batch references to all sampled training classes at once, solely for a numerical check. It compares final predictions with the incremental FP32 classifiers. For the compact method the reference is the incremental FP32 LDA. The audit never feeds information back to training. Small numerical discrepancies are possible on another computer.
 
@@ -67,4 +66,4 @@ The application assigns one of the known classes even to unrelated photographs. 
 
 - Oquab et al. [DINOv2: Learning Robust Visual Features without Supervision](https://arxiv.org/abs/2304.07193). [Official parameters and license](weights/README.md).
 - Hayes and Kanan. [Lifelong Machine Learning with Deep Streaming Linear Discriminant Analysis](https://arxiv.org/abs/1909.01520). This implementation uses class blocks, packed scatter and a fixed trace rule.
-- Krizhevsky. [CIFAR-10 and CIFAR-100](https://www.cs.toronto.edu/~kriz/cifar.html). Data provenance is in [the project data guide](../data/README.md).
+- Krizhevsky. [CIFAR-10 and CIFAR-100](https://www.cs.toronto.edu/~kriz/cifar.html).
