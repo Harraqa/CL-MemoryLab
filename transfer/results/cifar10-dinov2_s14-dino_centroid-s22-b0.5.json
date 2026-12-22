@@ -1,0 +1,148 @@
+{
+  "id": "cifar10-dinov2_s14-dino_centroid-s22-b0.5",
+  "config": {
+    "dataset": "cifar10",
+    "model": "dinov2_s14",
+    "epochs": 1,
+    "class_order": [
+      3,
+      5,
+      1,
+      9,
+      0,
+      8,
+      7,
+      4,
+      2,
+      6
+    ],
+    "classes_per_task": 2,
+    "shots": 50,
+    "side": 112,
+    "encoder_sha256": "b938bf1bc15cd2ec0feacfe3a1bb553fe8ea9ca46a7e1d8d00217f29aef60cd9",
+    "frozen": true,
+    "regularization": "mean_diagonal_for_lda_and_ridge"
+  },
+  "method": "dino_centroid",
+  "seed": 22,
+  "budget_mb": 0.5,
+  "names": [
+    "cat",
+    "dog",
+    "automobile",
+    "truck",
+    "airplane",
+    "ship",
+    "horse",
+    "deer",
+    "bird",
+    "frog"
+  ],
+  "accuracy_matrix": [
+    [
+      0.7815
+    ],
+    [
+      0.776,
+      0.9065
+    ],
+    [
+      0.7735,
+      0.887,
+      0.8595
+    ],
+    [
+      0.734,
+      0.886,
+      0.8545,
+      0.8345
+    ],
+    [
+      0.6775,
+      0.8855,
+      0.849,
+      0.799,
+      0.786
+    ]
+  ],
+  "stages": [
+    {
+      "task": 1,
+      "learned_classes": 2,
+      "train_images": 100,
+      "seconds": 0.00016900300033739768,
+      "auxiliary_bytes": 3072,
+      "replay_records": 0,
+      "average_accuracy": 0.7815,
+      "plasticity": 0.7815,
+      "stability": null,
+      "forgetting": null,
+      "backward_transfer": null
+    },
+    {
+      "task": 2,
+      "learned_classes": 4,
+      "train_images": 100,
+      "seconds": 9.368999963044189e-05,
+      "auxiliary_bytes": 6144,
+      "replay_records": 0,
+      "average_accuracy": 0.84125,
+      "plasticity": 0.9065,
+      "stability": 0.776,
+      "forgetting": 0.005499999999999949,
+      "backward_transfer": -0.005499999999999949
+    },
+    {
+      "task": 3,
+      "learned_classes": 6,
+      "train_images": 100,
+      "seconds": 5.7175000620190986e-05,
+      "auxiliary_bytes": 9216,
+      "replay_records": 0,
+      "average_accuracy": 0.84,
+      "plasticity": 0.8595,
+      "stability": 0.8302499999999999,
+      "forgetting": 0.013749999999999984,
+      "backward_transfer": -0.013749999999999984
+    },
+    {
+      "task": 4,
+      "learned_classes": 8,
+      "train_images": 100,
+      "seconds": 9.420099922863301e-05,
+      "auxiliary_bytes": 12288,
+      "replay_records": 0,
+      "average_accuracy": 0.82725,
+      "plasticity": 0.8345,
+      "stability": 0.8248333333333333,
+      "forgetting": 0.024333333333333318,
+      "backward_transfer": -0.024333333333333318
+    },
+    {
+      "task": 5,
+      "learned_classes": 10,
+      "train_images": 100,
+      "seconds": 7.533299958595308e-05,
+      "auxiliary_bytes": 15360,
+      "replay_records": 0,
+      "average_accuracy": 0.7994,
+      "plasticity": 0.786,
+      "stability": 0.80275,
+      "forgetting": 0.04275000000000001,
+      "backward_transfer": -0.04275000000000001
+    }
+  ],
+  "device": "cpu",
+  "torch": "2.8.0+cpu",
+  "python": "3.12.14",
+  "threads": 2,
+  "encoder_bytes": 88226304,
+  "model_bytes": 88226304,
+  "extraction": {
+    "union_train_images": 1483,
+    "union_train_seconds": 21.94096197899944,
+    "test_images": 10000,
+    "test_seconds": 143.02120862599986
+  },
+  "timing_scope": "Stage seconds cover updating persistent statistics only. Extraction is shared. Inference includes solving the head."
+}
