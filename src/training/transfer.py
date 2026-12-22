@@ -1,4 +1,3 @@
-"""Class-incremental evaluation of fixed encoders with separately learned heads."""
 
 import json
 import platform
@@ -15,7 +14,6 @@ from src.models.incremental_head import LIMIT, logits, state_bytes, update
 
 
 def config(cfg):
-    """Reuse the actual benchmark ordering, but no SGD hyperparameters."""
     return {
         "dataset": cfg["dataset"],
         "model": "dinov2_s14",
@@ -31,7 +29,6 @@ def config(cfg):
 
 
 def measure(state, test_x, test_y, step):
-    """Single-head predictions over all seen classes, without test-time task IDs."""
     n = len(state["means"])
     ids = test_y < n
     truth = test_y[ids]
