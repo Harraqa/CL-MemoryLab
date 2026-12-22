@@ -1,4 +1,3 @@
-"""Recompute the final confusion matrix from a saved classifier and the official test split."""
 
 import argparse
 import json
