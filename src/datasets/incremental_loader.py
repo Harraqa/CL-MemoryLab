@@ -1,5 +1,3 @@
-"""Official train/test splits and a class-order mapping shared by all methods."""
-
 from pathlib import Path
 import numpy as np
 import torch
