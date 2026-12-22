@@ -2,7 +2,6 @@ from torch import nn
 
 
 class SmallCNN(nn.Module):
-    """Two convolutional layers with the same head at either input resolution."""
 
     def __init__(self, classes, input_size=8):
         super().__init__()
@@ -25,7 +24,6 @@ class SmallCNN(nn.Module):
 
 
 class CompactCNN(nn.Module):
-    """Native-resolution CNN with three convolutional blocks and max pooling."""
 
     def __init__(self, classes, input_size):
         super().__init__()
