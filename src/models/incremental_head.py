@@ -1,4 +1,3 @@
-"""One class block at a time, equal examples per class, no replay or optimizer."""
 
 import torch
 from torch.nn import functional as F
@@ -14,7 +13,6 @@ def state_bytes(state):
 
 
 def _scatter(state):
-    """Expand a packed symmetric matrix only for an update or a prediction."""
     dim = state["means"].shape[1]
     matrix = torch.empty(dim, dim, dtype=torch.float32)
     if state["method"] == "dino_lda8":
@@ -34,7 +32,6 @@ def _quantize(x):
 
 
 def _low_memory_update(previous, x, means, shots):
-    """Quantize after EVERY stage. Only scales and diagonal values remain FP32."""
     scales = means.abs().amax(1, keepdim=True).clamp_min(1e-12)
     codes = _quantize(means / scales)
     centered = (x - means[:, None]).flatten(0, 1)
@@ -60,7 +57,6 @@ def _low_memory_update(previous, x, means, shots):
 
 @torch.no_grad()
 def update(previous, new_classes, method, shots):
-    """Receive only new [classes, shots, dimension] rows, in incremental label order."""
     if method not in METHODS:
         raise ValueError(f"Unknown head {method}")
     if previous is not None and (method, shots) != (
@@ -98,7 +94,6 @@ def update(previous, new_classes, method, shots):
 
 @torch.no_grad()
 def linear_parameters(state):
-    """Temporary inference parameters, rebuilt from the stored sufficient statistics."""
     means = state["means"]
     if state["method"] == "dino_centroid":
         return F.normalize(means, dim=1), means.new_zeros(len(means))
