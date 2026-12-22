@@ -1,8 +1,4 @@
-"""Frozen DINOv2 ViT-S/14 inference, using only the project's PyTorch dependency.
 
-Weights: Meta AI, https://github.com/facebookresearch/dinov2 (Apache-2.0).
-Only the CLS embedding is used. No external classifier or CIFAR tuning.
-"""
 
 import hashlib
 import math
@@ -20,7 +16,6 @@ WEIGHTS_HASH = "b938bf1bc15cd2ec0feacfe3a1bb553fe8ea9ca46a7e1d8d00217f29aef60cd9
 
 
 def get_weights(directory):
-    """Fetch only a missing encoder. Verify the official file before installation."""
     path = Path(directory) / FILENAME
     if not path.is_file():
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -106,7 +101,6 @@ class FrozenEncoder(nn.Module):
         )
 
     def resize(self, rgb):
-        """NCHW uint8 RGB input to floating point [0,1] at the inference size."""
         return F.interpolate(
             rgb.float() / 255,
             (self.side, self.side),
