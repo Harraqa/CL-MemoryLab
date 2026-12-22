@@ -1,5 +1,3 @@
-"""One packed byte string is the entire persistent replay state."""
-
 import struct
 import numpy as np
 import torch
