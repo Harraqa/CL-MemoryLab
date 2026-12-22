@@ -1,8 +1,3 @@
-"""Audit final checkpoints against matched, offline FP64 fits and compare INT8 to FP32.
-
-The batch fits see all sampled training classes at once, solely for verification.
-They are not additional continual learners. Bytes count persistent head tensors.
-"""
 
 import argparse
 import csv
@@ -24,7 +19,6 @@ def normalize(x):
 
 
 def batch_logits(method, train, test):
-    """Independent NumPy reference with equal class sizes and equal priors."""
     x, z = normalize(train), normalize(test)
     classes, shots, dim = x.shape
     means = x.mean(axis=1)
