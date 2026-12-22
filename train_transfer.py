@@ -1,4 +1,3 @@
-"""Run three matched, replay-free, class-incremental DINOv2 classifiers."""
 
 import argparse
 from pathlib import Path
