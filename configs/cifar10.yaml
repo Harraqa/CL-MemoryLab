@@ -1,0 +1,21 @@
+dataset: cifar10
+model: cnn
+class_order:
+- 3
+- 5
+- 1
+- 9
+- 0
+- 8
+- 7
+- 4
+- 2
+- 6
+classes_per_task: 2
+epochs: 3
+batch_size: 128
+lr: 0.003
+ewc_lambda: 100
+alpha: 0.5
+fisher_samples: 64
+fisher_decay: 1.0
