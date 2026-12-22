@@ -4,7 +4,6 @@ from torch.nn.functional import cross_entropy
 
 
 class OnlineEWC:
-    """One FP32 diagonal empirical Fisher and the last parameter vector."""
 
     def __init__(self, model, budget):
         self.fisher = {}
